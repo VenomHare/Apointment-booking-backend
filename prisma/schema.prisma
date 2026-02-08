@@ -1,0 +1,83 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  SERVICE_PROVIDER
+}
+
+enum ServiceType {
+  MEDICAL
+  HOUSE_HELP
+  BEAUTY
+  FITNESS
+  EDUCATION
+  OTHER
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+}
+
+model Users {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  name         String
+  email        String   @unique @db.VarChar(255)
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime @default(now())
+
+  Services     Service[]
+  appointments Appointment[]
+}
+
+model Service {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  name            String
+  type            ServiceType
+  providerId      String      @db.Uuid
+  durationMinutes Int
+  createdAt       DateTime    @default(now())
+
+  Provider     Users         @relation(fields: [providerId], references: [id])
+  availability Availability[]
+  appointment  Appointment[]
+}
+
+model Availability {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  serviceId String   @unique @db.Uuid
+  dayOfWeek Int
+  startTime DateTime @db.Time()
+  endTime   DateTime @db.Time()
+
+  Service Service @relation(fields: [serviceId], references: [id])
+}
+
+model Appointment {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  userId    String            @db.Uuid
+  serviceId String            @unique @db.Uuid
+  date      DateTime          @db.Date
+  startTime DateTime          @db.Time()
+  endTime   DateTime          @db.Time()
+  slotId    String            @unique
+  status    AppointmentStatus
+  createdAt DateTime          @default(now())
+
+  Service Service @relation(fields: [serviceId], references: [id])
+  User    Users   @relation(fields: [userId], references: [id])
+}
