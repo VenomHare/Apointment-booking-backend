@@ -7,6 +7,7 @@ import { prisma } from "../lib/primsa";
 import type { AuthRequest, Slot } from "../lib/types";
 import z from "zod";
 import { ServiceType } from "../generated/prisma/enums";
+import { buildSlots } from "../lib/utils";
 
 const servicesRouter = Router();
 
@@ -136,7 +137,8 @@ servicesRouter.get("/", async (req, res) => {
         return;
     }
 })
-servicesRouter.get("/:serviceId/slots?date=YYYY-MM-DD", async (req, res) => {
+
+servicesRouter.get("/:serviceId/slots", async (req, res) => {
     try {
         const serviceId = req.params.serviceId;
         const date = req.query.date as string;
@@ -146,34 +148,12 @@ servicesRouter.get("/:serviceId/slots?date=YYYY-MM-DD", async (req, res) => {
             return
         }
 
-        const serviceData = await prisma.service.findUnique({ where: { id: serviceId } });
+        const serviceData = await prisma.service.findUnique({ where: { id: serviceId }, include: { availability: true } });
         if (!serviceData) {
             sendErrorResponse(res, "Service Not Found", 404);
             return;
         }
-
-        const serviceAvailability = await prisma.availability.findMany({
-            where: {
-                serviceId: serviceData.id
-            }
-        })
-        const requestedDate = new Date(data);
-        const slots : Slot[] = [];
-        serviceAvailability.forEach(a => {
-            if (requestedDate.getDay() == a.dayOfWeek) {
-                const startTime = new Date(a.startTime);
-                while (startTime < a.endTime) {
-                    const start = `${startTime.getHours()}:${startTime.getMinutes()}`;
-                    startTime.setTime(startTime.getTime() + serviceData.durationMinutes * 60 * 1000);
-                    const slot = {
-                        startTime: start,
-                        endTime: `${startTime.getHours()}:${startTime.getMinutes()}`,
-                        id: `${serviceId}_${data}_${start}`
-                    }
-                    slots.push(slot);
-                }
-            }
-        })
+        const slots = buildSlots(data, serviceData);
 
         sendSuccessResponse(res, {
             serviceId,
@@ -187,5 +167,7 @@ servicesRouter.get("/:serviceId/slots?date=YYYY-MM-DD", async (req, res) => {
         return;
     }
 })
+
+
 
 export default servicesRouter;

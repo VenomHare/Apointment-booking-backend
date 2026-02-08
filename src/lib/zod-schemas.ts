@@ -29,3 +29,16 @@ export const SetServiceAvailabilityRequest = z.object({
 }).strict();
 
 export const DateValidator = z.iso.date();
+
+export const SlotIdValidator = z.string().refine(id => {
+    const [uuid, date, time] = id.split("_");
+    const {success: uuidSuccess} = z.uuidv7().safeParse(uuid);
+    const {success: dateSuccess} = z.iso.date().safeParse(date);
+    const {success: timeSuccess} = z.iso.time().safeParse(time);
+
+    return uuidSuccess && dateSuccess && timeSuccess
+})
+export const BookAppointmentRequest = z.object({
+    slotId: SlotIdValidator
+})
+

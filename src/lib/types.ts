@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import type { UserRole } from '../generated/prisma/client'
+import type { ServiceType, UserRole } from '../generated/prisma/client'
 
 export interface AuthRequest extends Request {
     userId?: string
@@ -16,3 +16,22 @@ export interface Slot {
     startTime: string,
     endTime: string
 }
+export interface Availability {
+    dayOfWeek: number;
+    startTime: Date;
+    endTime: Date;
+    id: string;
+    serviceId: string;
+}
+export interface Service {
+    type: ServiceType;
+    name: string;
+    durationMinutes: number;
+    id: string;
+    createdAt: Date;
+    providerId: string;
+}
+
+export type ServiceWithAvailability = Service & {
+    availability: Availability[]
+} 

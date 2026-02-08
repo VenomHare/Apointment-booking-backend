@@ -3,6 +3,8 @@ import dotenv from 'dotenv'
 import cors from 'cors' 
 import authRouter from './routers/auth.router';
 import servicesRouter from './routers/services.router';
+import appointmentsRouter from './routers/appointments.router';
+import providersRouter from './routers/providers.router';
 dotenv.config();
 
 const app = express();
@@ -15,6 +17,8 @@ app.use((req, res, next) => {
 
 app.use("/auth", authRouter);
 app.use("/services", servicesRouter);
+app.use("/appointments", appointmentsRouter);
+app.use("/providers", providersRouter);
 app.listen(3000, () => {
     console.log("Server Running on port 3000");
 })
